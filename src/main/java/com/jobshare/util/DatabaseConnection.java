@@ -23,7 +23,7 @@ public class DatabaseConnection {
             if (host != null && !host.isEmpty()) {
 
                 String port = System.getenv("MYSQLPORT");
-                String database = System.getenv("MYSQLDATABASE");
+                String database = System.getenv("MYSQL_DATABASE");
 
                 username = System.getenv("MYSQLUSER");
                 password = System.getenv("MYSQLPASSWORD");
