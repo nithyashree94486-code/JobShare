@@ -941,8 +941,15 @@ code {
 }
 
 /* Split Auth Layout */
+/* Ensure inline SVG icons never expand out of control if styles load late */
+svg {
+    max-width: 100%;
+}
+
 .auth-wrapper {
     flex: 1;
+    flex-shrink: 0;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
