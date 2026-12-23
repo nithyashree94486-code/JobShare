@@ -25,6 +25,7 @@ public class DatabaseConnection {
 
             String host = firstEnv("MYSQLHOST", "MYSQL_HOST");
             String railwayUrl = firstEnv("MYSQL_URL", "DATABASE_URL");
+            String railwayEnv = trimToNull(System.getenv("RAILWAY_ENVIRONMENT"));
 
             if (host != null) {
                 configMode = "env-vars";
@@ -67,6 +68,12 @@ public class DatabaseConnection {
                 url = "jdbc:mysql://" + parsedHost + ":" + parsedPort + "/" + parsedDb
                         + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&connectTimeout=10000&socketTimeout=30000";
                 System.out.println("[JobShare DB] Configured via MYSQL_URL -> host=" + parsedHost + ", port=" + parsedPort + ", db=" + parsedDb + ", user=" + username);
+            } else if (railwayEnv != null) {
+                configMode = "railway-missing-vars";
+                throw new IllegalStateException(
+                        "Running in Railway environment '" + railwayEnv + "', but MySQL variables are missing or empty. "
+                                + "Add MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, and MYSQLPASSWORD "
+                                + "as Reference Variables on THIS JobShare web service (not only on the MySQL service), then click Deploy.");
             } else {
                 configMode = "db.properties";
                 Properties properties = new Properties();

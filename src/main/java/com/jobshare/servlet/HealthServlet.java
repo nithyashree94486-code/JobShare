@@ -34,13 +34,20 @@ public class HealthServlet extends HttpServlet {
 
         // Env var presence only (never print values or secrets)
         String[] envKeys = {
+                "RAILWAY_ENVIRONMENT", "RAILWAY_SERVICE_NAME",
                 "MYSQLHOST", "MYSQLPORT", "MYSQLDATABASE", "MYSQLUSER", "MYSQLPASSWORD",
+                "MYSQL_HOST", "MYSQL_PORT", "MYSQL_DATABASE", "MYSQL_USER", "MYSQL_PASSWORD",
                 "MYSQL_URL", "DATABASE_URL"
         };
         out.println("\n[Env Vars]");
         for (String key : envKeys) {
             String val = System.getenv(key);
-            out.println(key + ": " + (val != null && !val.isEmpty() ? "SET" : "MISSING"));
+            if (key.startsWith("RAILWAY_")) {
+                out.println(key + ": " + (val == null ? "UNSET" : val));
+            } else {
+                String state = (val == null) ? "UNSET (null)" : (val.trim().isEmpty() ? "EMPTY (unresolved reference?)" : "SET");
+                out.println(key + ": " + state);
+            }
         }
 
         out.println("\n[Database]");
