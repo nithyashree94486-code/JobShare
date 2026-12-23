@@ -62,6 +62,14 @@ public class RegistrationServlet extends HttpServlet {
             return;
         }
 
+        // Prevent duplicate email before starting registration transaction
+        if (registrationDAO.emailExists(email)) {
+
+            response.sendRedirect(
+                    request.getContextPath() + "/register.jsp?error=duplicate");
+            return;
+        }
+
         boolean registered = false;
 
         if ("employer".equals(role)) {
@@ -69,9 +77,10 @@ public class RegistrationServlet extends HttpServlet {
             String companyName = request.getParameter("companyName");
             String companyDescription = request.getParameter("companyDescription");
             String contactNumber = request.getParameter("contactNumber");
+            String cleanedContact = contactNumber == null ? "" : contactNumber.trim();
 
-            if (isEmpty(companyName) || isEmpty(contactNumber)
-                    || !contactNumber.matches("[0-9]{10,15}")) {
+            if (isEmpty(companyName) || isEmpty(cleanedContact)
+                    || !cleanedContact.matches("[0-9]{10,15}")) {
 
                 response.sendRedirect(
                         request.getContextPath() + "/register.jsp?error=company");
@@ -80,7 +89,9 @@ public class RegistrationServlet extends HttpServlet {
 
             Employer employer = new Employer(
                     0, name, email, password,
-                    companyName.trim(), companyDescription, contactNumber.trim());
+                    companyName.trim(),
+                    companyDescription == null ? "" : companyDescription.trim(),
+                    cleanedContact);
 
             registered = registrationDAO.registerEmployer(employer);
 
@@ -90,7 +101,7 @@ public class RegistrationServlet extends HttpServlet {
             String qualification = request.getParameter("qualification");
             String preferredShift = request.getParameter("preferredShift");
 
-            if (isEmpty(qualification)
+            if (isEmpty(skills) || isEmpty(qualification)
                     || !("first".equals(preferredShift)
                             || "second".equals(preferredShift)
                             || "either".equals(preferredShift))) {
@@ -102,7 +113,7 @@ public class RegistrationServlet extends HttpServlet {
 
             JobSeeker seeker = new JobSeeker(
                     0, name, email, password,
-                    skills, qualification.trim(), preferredShift);
+                    skills.trim(), qualification.trim(), preferredShift);
 
             registered = registrationDAO.registerJobSeeker(seeker);
 

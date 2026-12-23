@@ -98,9 +98,9 @@ public class UpdateApplicationServlet extends HttpServlet {
                 return;
             }
 
-            // Update application status
+            // Update application status via transactional stored procedure
             boolean updated = applicationDAO.updateApplicationStatus(
-                    applicationId, status);
+                    applicationId, user.getUserId(), status);
 
             if (updated) {
 

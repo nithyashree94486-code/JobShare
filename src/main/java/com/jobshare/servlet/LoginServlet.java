@@ -33,9 +33,16 @@ public class LoginServlet extends HttpServlet {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
 
+        if (email == null || email.trim().isEmpty()
+                || password == null || password.isEmpty()) {
+            response.sendRedirect(
+                    request.getContextPath() + "/login.jsp?error=empty");
+            return;
+        }
+
         try {
 
-            User user = userDAO.login(email, password);
+            User user = userDAO.login(email.trim().toLowerCase(), password);
 
             HttpSession session = request.getSession();
             session.setAttribute("loggedInUser", user);

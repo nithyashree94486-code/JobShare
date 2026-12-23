@@ -20,12 +20,24 @@ public class UserDAO implements UserDAOInterface {
     public User login(String email, String password)
             throws InvalidLoginException, DatabaseOperationException {
 
-        String sql = "select * from users where email = ?";
+        if (email == null || email.trim().isEmpty() || password == null || password.isEmpty()) {
+            throw new InvalidLoginException("Email and password are required.");
+        }
+
+        String normalizedEmail = email.trim().toLowerCase();
+
+        String sql = "SELECT u.user_id, u.name, u.email, u.password, u.role, "
+                + "e.company_name, e.company_description, e.contact_number, "
+                + "s.skills, s.qualification, s.preferred_shift "
+                + "FROM users u "
+                + "LEFT JOIN employer_profiles e ON u.user_id = e.employer_id "
+                + "LEFT JOIN job_seeker_profiles s ON u.user_id = s.seeker_id "
+                + "WHERE LOWER(u.email) = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setString(1, email);
+            statement.setString(1, normalizedEmail);
 
             try (ResultSet result = statement.executeQuery()) {
 
@@ -37,83 +49,51 @@ public class UserDAO implements UserDAOInterface {
                     String storedPassword = result.getString("password");
                     String role = result.getString("role");
 
-                    // Verify the entered password
-                    boolean passwordMatches = PasswordUtil.verifyPassword(
-                            password, storedPassword);
-
-                    System.out.println("LOGIN DEBUG - Email found: " + userEmail);
-                    System.out.println("LOGIN DEBUG - Password hash format: "
-                            + storedPassword.startsWith("600000:"));
-                    System.out.println("LOGIN DEBUG - Password matches: "
-                            + passwordMatches);
+                    boolean passwordMatches = storedPassword != null
+                            && PasswordUtil.verifyPassword(password, storedPassword);
 
                     if (!passwordMatches) {
                         throw new InvalidLoginException(
                                 "Invalid email or password.");
                     }
 
-                    // Load employer profile
-                    if (role.equals("employer")) {
-
-                        String profileSql = "select * from employer_profiles where employer_id = ?";
-
-                        try (PreparedStatement profileStatement = connection.prepareStatement(profileSql)) {
-
-                            profileStatement.setInt(1, userId);
-
-                            try (ResultSet profileResult = profileStatement.executeQuery()) {
-
-                                if (profileResult.next()) {
-
-                                    return new Employer(
-                                            userId,
-                                            name,
-                                            userEmail,
-                                            storedPassword,
-                                            profileResult.getString("company_name"),
-                                            profileResult.getString("company_description"),
-                                            profileResult.getString("contact_number"));
-                                }
-                            }
+                    if ("employer".equals(role)) {
+                        String companyName = result.getString("company_name");
+                        if (companyName == null) {
+                            throw new DatabaseOperationException("Employer profile not found.");
                         }
-
-                    } else if (role.equals("seeker")) {
-
-                        String profileSql = "select * from job_seeker_profiles where seeker_id = ?";
-
-                        try (PreparedStatement profileStatement = connection.prepareStatement(profileSql)) {
-
-                            profileStatement.setInt(1, userId);
-
-                            try (ResultSet profileResult = profileStatement.executeQuery()) {
-
-                                if (profileResult.next()) {
-
-                                    return new JobSeeker(
-                                            userId,
-                                            name,
-                                            userEmail,
-                                            storedPassword,
-                                            profileResult.getString("skills"),
-                                            profileResult.getString("qualification"),
-                                            profileResult.getString("preferred_shift"));
-                                }
-                            }
+                        return new Employer(
+                                userId,
+                                name,
+                                userEmail,
+                                storedPassword,
+                                companyName,
+                                result.getString("company_description"),
+                                result.getString("contact_number"));
+                    } else if ("seeker".equals(role)) {
+                        String preferredShift = result.getString("preferred_shift");
+                        if (preferredShift == null) {
+                            throw new DatabaseOperationException("Job seeker profile not found.");
                         }
+                        return new JobSeeker(
+                                userId,
+                                name,
+                                userEmail,
+                                storedPassword,
+                                result.getString("skills"),
+                                result.getString("qualification"),
+                                preferredShift);
                     }
 
-                    throw new DatabaseOperationException(
-                            "User profile not found.");
+                    throw new DatabaseOperationException("Unknown user role: " + role);
                 }
             }
 
         } catch (SQLException e) {
-
             throw new DatabaseOperationException(
                     "Database error during login.", e);
         }
 
-        throw new InvalidLoginException(
-                "Invalid email or password.");
+        throw new InvalidLoginException("Invalid email or password.");
     }
 }

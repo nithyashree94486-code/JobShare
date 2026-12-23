@@ -1,6 +1,7 @@
 package com.jobshare.servlet;
 
 import com.jobshare.dao.JobDAO;
+import com.jobshare.model.EmployerStats;
 import com.jobshare.model.Job;
 import com.jobshare.model.User;
 
@@ -46,8 +47,10 @@ public class EmployerDashboardServlet extends HttpServlet {
         }
 
         List<Job> jobs = jobDAO.getJobsByEmployer(user.getUserId());
+        EmployerStats stats = jobDAO.getEmployerStats(user.getUserId());
 
         request.setAttribute("jobs", jobs);
+        request.setAttribute("employerStats", stats);
 
         request.getRequestDispatcher("/employer-dashboard.jsp")
                 .forward(request, response);

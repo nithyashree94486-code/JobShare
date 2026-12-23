@@ -52,11 +52,13 @@ public class ApplyJobServlet extends HttpServlet {
 
         // Validate job ID
         String jobIdInput = request.getParameter("jobId");
+        String source = request.getParameter("source");
+        String baseTarget = "dashboard".equals(source) ? "/seeker-dashboard" : "/jobs";
 
         if (jobIdInput == null || jobIdInput.trim().isEmpty()) {
 
             response.sendRedirect(
-                    request.getContextPath() + "/jobs?applyError=true");
+                    request.getContextPath() + baseTarget + "?applyError=true");
             return;
         }
 
@@ -67,7 +69,7 @@ public class ApplyJobServlet extends HttpServlet {
             if (jobId <= 0) {
 
                 response.sendRedirect(
-                        request.getContextPath() + "/jobs?applyError=true");
+                        request.getContextPath() + baseTarget + "?applyError=true");
                 return;
             }
 
@@ -84,30 +86,30 @@ public class ApplyJobServlet extends HttpServlet {
                 notificationThread.start();
 
                 response.sendRedirect(
-                        request.getContextPath() + "/jobs?applied=true");
+                        request.getContextPath() + baseTarget + "?applied=true");
 
             } else {
 
                 response.sendRedirect(
-                        request.getContextPath() + "/jobs?applyError=true");
+                        request.getContextPath() + baseTarget + "?applyError=true");
             }
 
         } catch (DuplicateApplicationException e) {
 
             response.sendRedirect(
-                    request.getContextPath() + "/jobs?duplicate=true");
+                    request.getContextPath() + baseTarget + "?duplicate=true");
 
         } catch (DatabaseOperationException e) {
 
             e.printStackTrace();
 
             response.sendRedirect(
-                    request.getContextPath() + "/jobs?applyError=true");
+                    request.getContextPath() + baseTarget + "?applyError=true");
 
         } catch (NumberFormatException e) {
 
             response.sendRedirect(
-                    request.getContextPath() + "/jobs?applyError=true");
+                    request.getContextPath() + baseTarget + "?applyError=true");
         }
     }
 }

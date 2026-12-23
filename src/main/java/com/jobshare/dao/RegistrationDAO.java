@@ -13,6 +13,24 @@ import java.sql.Statement;
 
 public class RegistrationDAO implements RegistrationDAOInterface {
 
+    @Override
+    public boolean emailExists(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            return false;
+        }
+        String sql = "SELECT 1 FROM users WHERE LOWER(email) = ? LIMIT 1";
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email.trim().toLowerCase());
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     // Register a new employer
     public boolean registerEmployer(Employer employer) {
 

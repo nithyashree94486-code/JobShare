@@ -1,6 +1,7 @@
 package com.jobshare.model;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 public class Job {
@@ -16,6 +17,12 @@ public class Job {
     private LocalTime secondShiftStart;
     private LocalTime secondShiftEnd;
     private String status;
+
+    // Enriched fields populated from JOINs / views
+    private String companyName;
+    private String employerName;
+    private int applicantCount;
+    private LocalDateTime postedAt;
 
     public Job(int jobId, int employerId, String jobTitle,
             String jobDescription, String location,
@@ -98,5 +105,37 @@ public class Job {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
+    public String getEmployerName() {
+        return employerName;
+    }
+
+    public void setEmployerName(String employerName) {
+        this.employerName = employerName;
+    }
+
+    public int getApplicantCount() {
+        return applicantCount;
+    }
+
+    public void setApplicantCount(int applicantCount) {
+        this.applicantCount = applicantCount;
+    }
+
+    public LocalDateTime getPostedAt() {
+        return postedAt;
+    }
+
+    public void setPostedAt(LocalDateTime postedAt) {
+        this.postedAt = postedAt;
     }
 }

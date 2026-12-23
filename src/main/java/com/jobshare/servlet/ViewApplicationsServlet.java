@@ -3,6 +3,7 @@ package com.jobshare.servlet;
 import com.jobshare.dao.ApplicationDAO;
 import com.jobshare.dao.JobDAO;
 import com.jobshare.model.Application;
+import com.jobshare.model.ApplicationStatusHistory;
 import com.jobshare.model.Job;
 import com.jobshare.model.User;
 
@@ -63,8 +64,12 @@ public class ViewApplicationsServlet extends HttpServlet {
             }
 
             List<Application> applications = applicationDAO.getApplicationsByJob(jobId);
+            List<ApplicationStatusHistory> statusHistory = applicationDAO.getHistoryByJob(jobId);
+            Job job = jobDAO.getJobById(jobId);
 
             request.setAttribute("applications", applications);
+            request.setAttribute("statusHistory", statusHistory);
+            request.setAttribute("job", job);
             request.setAttribute("jobId", jobId);
 
             request.getRequestDispatcher("/applications.jsp")

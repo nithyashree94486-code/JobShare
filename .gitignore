@@ -6,3 +6,5 @@ src/main/resources/db.properties
 .vscode/
 .DS_Store
 Thumbs.db
+
+SEED_ACCOUNTS.md
